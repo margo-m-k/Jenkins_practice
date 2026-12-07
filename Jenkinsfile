@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    tools {
+        maven 'Maven3.10'
+    }
+
     options {
         skipDefaultCheckout()
     }
@@ -29,7 +33,7 @@ pipeline {
     post {
         always {
             archiveArtifacts artifacts: 'target/allure-results/**'
-            allure commandline: 'Allure 2', reportBuildPolicy: 'ALWAYS',
+            allure commandline: 'Allure-2.46', reportBuildPolicy: 'ALWAYS',
                    results: [[path: 'target/allure-results']]
         }
     }
