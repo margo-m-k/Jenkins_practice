@@ -1,7 +1,9 @@
 package demo;
 
 import com.sun.net.httpserver.HttpServer;
+import io.qameta.allure.Allure;
 import io.qameta.allure.restassured.AllureRestAssured;
+import io.restassured.response.Response;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -41,17 +43,25 @@ class HealthApiTest {
 
     @Test
     void healthReturnsOk() {
-        given().baseUri("http://127.0.0.1").port(server.getAddress().getPort())
-                .filter(new AllureRestAssured())
-                .when().get("/health")
-                .then().statusCode(200).body("status", equalTo("ok"));
+        Response response = Allure.step("Send GET /health", () ->
+                given().baseUri("http://127.0.0.1").port(server.getAddress().getPort())
+                        .filter(new AllureRestAssured())
+                        .when().get("/health"));
+
+        Allure.step("Verify HTTP 200 and status=ok", () -> {
+            response.then().statusCode(200).body("status", equalTo("ok"));
+        });
     }
 
     @Test
     void unknownPathReturnsNotFound() {
-        given().baseUri("http://127.0.0.1").port(server.getAddress().getPort())
-                .filter(new AllureRestAssured())
-                .when().get("/missing")
-                .then().statusCode(404).body("error", equalTo("not found"));
+        Response response = Allure.step("Send GET /missing", () ->
+                given().baseUri("http://127.0.0.1").port(server.getAddress().getPort())
+                        .filter(new AllureRestAssured())
+                        .when().get("/missing"));
+
+        Allure.step("Verify HTTP 404 and error=not found", () -> {
+            response.then().statusCode(404).body("error", equalTo("not found"));
+        });
     }
 }
